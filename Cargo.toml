@@ -5,6 +5,7 @@ edition = "2024"
 description = "Bus-agnostic Sharp SM83 (LR35902, Game Boy) CPU core"
 repository = "https://github.com/leirn/cpu-sm83"
 readme = "README.md"
+license = "MIT OR Apache-2.0"
 keywords = ["emulator", "gameboy", "sm83", "lr35902", "cpu"]
 categories = ["emulators", "no-std"]
 
