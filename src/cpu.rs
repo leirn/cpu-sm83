@@ -40,6 +40,15 @@ impl Cpu {
         Self::default()
     }
 
+    /// Hardware reset: PC at 0x0000 (boot ROM entry), IME off. Register
+    /// values after the boot ROM are left to the machine.
+    pub fn reset(&mut self) {
+        self.regs = Registers::default();
+        self.ime = false;
+        self.ime_scheduled = false;
+        self.halted = false;
+    }
+
     /// Total M-cycles executed since creation.
     pub fn m_cycles(&self) -> u64 {
         self.m_cycles
@@ -120,7 +129,7 @@ impl Cpu {
 
     fn idle(&mut self, bus: &mut impl Bus) {
         self.m_cycles += 1;
-        bus.idle();
+        bus.tick(1);
     }
 
     fn fetch(&mut self, bus: &mut impl Bus) -> u8 {
@@ -135,5 +144,19 @@ impl Cpu {
         self.write(bus, self.regs.sp, hi);
         self.regs.sp = self.regs.sp.wrapping_sub(1);
         self.write(bus, self.regs.sp, lo);
+    }
+}
+
+impl<B: Bus> cpu_bus::Cpu<B> for Cpu {
+    fn reset(&mut self, _bus: &mut B) {
+        Cpu::reset(self);
+    }
+
+    fn step(&mut self, bus: &mut B) -> u32 {
+        Cpu::step(self, bus)
+    }
+
+    fn cycles(&self) -> u64 {
+        self.m_cycles
     }
 }

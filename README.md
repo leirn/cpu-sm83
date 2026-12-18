@@ -1,6 +1,7 @@
 # cpu-sm83
 
-Bus-agnostic Sharp SM83 CPU core in Rust (`no_std`): the Game Boy and Game
+Bus-agnostic Sharp SM83 CPU core in Rust (`no_std`), built on
+[cpu-bus](https://github.com/leirn/cpu-bus): the Game Boy and Game
 Boy Color CPU, inside the LR35902 SoC.
 
 It is kept separate from `cpu-z80` on purpose: the SM83 has no IX/IY, no
@@ -9,20 +10,23 @@ of its own (LDH, SWAP, STOP...).
 
 ## Usage
 
-The host machine implements `Bus`. Each `read`/`write` is one M-cycle and
-`idle` is called for internal M-cycles, so the PPU, timers and DMA can be
-advanced there. Interrupts go through `pending_interrupts` (IE & IF) and
-`acknowledge_interrupt`.
+The machine implements `cpu_bus::Bus8` and `cpu_sm83::Bus`. Each
+`read`/`write` is one M-cycle and `tick(1)` is called for internal M-cycles,
+so the PPU, timers and DMA can be advanced there. Interrupts go through
+`pending_interrupts` (IE & IF) and `acknowledge_interrupt`.
 
 ```rust
+use cpu_sm83::cpu_bus::Bus8;
 use cpu_sm83::{Bus, Cpu};
 
 struct GameBoy { ram: [u8; 0x10000] }
 
-impl Bus for GameBoy {
+impl Bus8 for GameBoy {
     fn read(&mut self, addr: u16) -> u8 { self.ram[addr as usize] }
     fn write(&mut self, addr: u16, value: u8) { self.ram[addr as usize] = value; }
 }
+
+impl Bus for GameBoy {}
 
 let mut gb = GameBoy { ram: [0; 0x10000] };
 let mut cpu = Cpu::new();

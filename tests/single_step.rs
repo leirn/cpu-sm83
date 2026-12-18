@@ -7,6 +7,7 @@
 //! Opcodes that are not implemented yet panic; they are counted apart and
 //! do not fail the run. Only wrong results do.
 
+use cpu_sm83::cpu_bus::Bus8;
 use cpu_sm83::{Bus, Cpu, Registers};
 use serde_json::Value;
 use std::panic::{self, AssertUnwindSafe};
@@ -17,7 +18,7 @@ struct TestBus {
     m_cycles: usize,
 }
 
-impl Bus for TestBus {
+impl Bus8 for TestBus {
     fn read(&mut self, addr: u16) -> u8 {
         self.m_cycles += 1;
         self.ram[addr as usize]
@@ -28,10 +29,12 @@ impl Bus for TestBus {
         self.ram[addr as usize] = value;
     }
 
-    fn idle(&mut self) {
-        self.m_cycles += 1;
+    fn tick(&mut self, m_cycles: u32) {
+        self.m_cycles += m_cycles as usize;
     }
 }
+
+impl Bus for TestBus {}
 
 fn field(state: &Value, key: &str) -> u64 {
     state[key]
